@@ -1,4 +1,6 @@
 databaseChangeLog:
-  # Agrega tus archivos de migraciones/changesets aqui, por ejemplo:
-  # - include:
-  #     file: db/changelog/changes/001-initial-schema.yaml
+  - include:
+      file: changes/001-create-cliente-mascota-tables.yaml
+      relativeToChangelogFile: true
+
+
