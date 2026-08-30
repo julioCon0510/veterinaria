@@ -6,18 +6,21 @@ import com.practicas.app.infrastructure.adapter.out.persistence.mapper.ClientPer
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-@RequiredArgsConstructor
 @Component
-public class ClientAdapter  implements ClientRepository {
-    private final ClientJpa clientJpa;
+@RequiredArgsConstructor
+public class ClientAdapter implements ClientRepository {
+
+    private final SpringDataClientRepository springDataClientRepository;
     private final ClientPersistenceMapper clientPersistenceMapper;
+
     @Override
     public void saveClient(Client client) {
-        clientJpa.save(clientPersistenceMapper.toEntity(client));
+        springDataClientRepository.save(clientPersistenceMapper.toEntity(client));
     }
 
     @Override
     public boolean existsEmail(String email) {
-        return clientJpa.existsByEmail(email);
+        return springDataClientRepository.existsByEmail(email);
     }
 }
+
