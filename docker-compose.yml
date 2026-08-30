@@ -1,0 +1,77 @@
+services:
+  # ===================================================
+  # 1. Contenedor Base de Datos (MySQL)
+  # ===================================================
+  mysql:
+    container_name: veterinaria-mysql
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: veterinaria_db
+      MYSQL_USER: veterinaria_user
+      MYSQL_PASSWORD: veterinaria_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - veterinaria-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ===================================================
+  # 2. Contenedor Administrador de Base de Datos (Adminer)
+  # ===================================================
+  adminer:
+    container_name: veterinaria-adminer
+    image: adminer:latest
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: mysql
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - veterinaria-network
+
+  # ===================================================
+  # 3. Contenedor Aplicacion Java (Spring Boot)
+  # ===================================================
+  app:
+    container_name: veterinaria-app
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: veterinaria_db
+      DB_USER: veterinaria_user
+      DB_PASSWORD: veterinaria_pass
+      PORT: 8080
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - veterinaria-network
+
+# ===================================================
+# Volumenes y Redes
+# ===================================================
+volumes:
+  mysql_data:
+    driver: local
+
+networks:
+  veterinaria-network:
+    driver: bridge

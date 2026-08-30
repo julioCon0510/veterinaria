@@ -1,0 +1,4 @@
+databaseChangeLog:
+  # Agrega tus archivos de migraciones/changesets aqui, por ejemplo:
+  # - include:
+  #     file: db/changelog/changes/001-initial-schema.yaml
