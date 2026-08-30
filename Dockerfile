@@ -33,4 +33,5 @@ COPY --from=builder /app/target/*.jar app.jar
 EXPOSE 8080
 
 # Configuracion de JVM para entornos en contenedores
-ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]
+ENTRYPOINT ["sh", "-c", "java ${JAVA_OPTS} -XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -jar app.jar"]
+

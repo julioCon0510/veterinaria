@@ -52,6 +52,7 @@ services:
     restart: unless-stopped
     ports:
       - "8080:8080"
+      - "5005:5005"
     environment:
       DB_HOST: mysql
       DB_PORT: 3306
@@ -59,9 +60,16 @@ services:
       DB_USER: veterinaria_user
       DB_PASSWORD: veterinaria_pass
       PORT: 8080
+      JAVA_OPTS: "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
     depends_on:
       mysql:
         condition: service_healthy
+    develop:
+      watch:
+        - action: rebuild
+          path: ./src
+        - action: rebuild
+          path: ./pom.xml
     networks:
       - veterinaria-network
 
